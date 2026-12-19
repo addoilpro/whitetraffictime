@@ -327,13 +327,13 @@ var DESTS = [
   { id:'mongkok',  lat:22.3193, lng:114.1694 },
   { id:'tst',      lat:22.2976, lng:114.1722 }
 ];
-function loadTrafficOne(d) {
+function loadTrafficOne(d, tries) {
   var xhr = new XMLHttpRequest();
   xhr.open('POST', 'https://tdas-api.hkemobility.gov.hk/tdas/api/route', true);
   xhr.setRequestHeader('Content-Type', 'application/json');
   xhr.onreadystatechange = function() {
     if (xhr.readyState === 4 && xhr.status !== 200) {
-      setTimeout(function() { loadTrafficOne(d); }, 20000);
+      if (!tries || tries < 2) setTimeout(function() { loadTrafficOne(d, (tries || 0) + 1); }, 60000);
     }
     if (xhr.readyState === 4 && xhr.status === 200) {
       try {
@@ -355,11 +355,11 @@ function loadTrafficOne(d) {
 }
 function loadTraffic() {
   for (var i = 0; i < DESTS.length; i++) {
-    (function(d, delay) { setTimeout(function() { loadTrafficOne(d); }, delay); })(DESTS[i], i * 700);
+    (function(d, delay) { setTimeout(function() { loadTrafficOne(d); }, delay); })(DESTS[i], i * 1500);
   }
 }
 loadTraffic();
-setInterval(loadTraffic, 300000);
+setInterval(loadTraffic, 600000);
 </script>
 </body>
 </html>
