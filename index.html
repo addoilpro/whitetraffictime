@@ -319,47 +319,43 @@ setInterval(loadWeather, 600000);
 
 // ---- Driving traffic (Transport Department TDAS) ----
 var DESTS = [
-  { id:'tuenmun',  lat:22.3915, lng:113.9773 },
-  { id:'tsuenwan', lat:22.3707, lng:114.1077 },
-  { id:'tsingyi',  lat:22.3587, lng:114.1077 },
-  { id:'shatin',   lat:22.3872, lng:114.1950 },
-  { id:'laichikok', lat:22.3376, lng:114.1482 },
-  { id:'mongkok',  lat:22.3193, lng:114.1694 },
-  { id:'tst',      lat:22.2976, lng:114.1722 }
+  { id:'tuenmun', dist:11507, rids:[93654,93655,93672,276427,93774,93597,93722,93638,96921,96618,96888,96622,165371,279263,279262,279261,279260,97332,96627,97333,165372,96624,95299,96943,97120,96555,279253,279254,97121,96633,97117,96635,279249,279250,95350,96658,95333,96982,97002,94204,97036,94154,115996,94156] },
+  { id:'tsuenwan', dist:6784, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,96880,96612,93803,93804,96606,96816,279265,279264,109126,109125,279283,93425,96580,96579,109124,92963,92962,279444,93239,92954,96847,93308,266666,93309] },
+  { id:'tsingyi', dist:8820, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,96880,96612,93803,93804,96606,96816,279265,279264,109126,109125,279283,93425,96580,96577,96587,96595,58277,285587,58631,59551,60010,59646,58714,59557,58162,97221,93430,96591,126635] },
+  { id:'shatin', dist:18179, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,96880,96612,93803,93804,96606,96816,279265,279264,109126,109125,93112,93086,97224,270844,111733,279665,111748,57723,279667,279666,57382,56775,261303,296288,58272,58741,59916,59654,58541,60107,59017,279708,59479,59911,60108,60639,62848,60494,60985,61936,62300,62002,60630,60480,60535,62587,62358,62009,61788,62260,61181,61178,62584,60534,60875,63614,62701,63027,64356,64357,60640,63799,60775,62235,62863,62864,62865,60644] },
+  { id:'laichikok', dist:12546, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,96880,96612,93803,93804,96606,96816,279265,279264,109126,109125,279283,93425,96580,96577,96587,96596,163662,163665,163667,163672,59660,57187,9452,8731,9719,296699,7441,7495,8807,8149,7710,8680,8045,8019,9014,9646,8989,115788,9023] },
+  { id:'mongkok', dist:15785, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,96880,96612,93803,93804,96606,96816,279265,279264,109126,109125,279283,93425,96580,96577,96587,96596,163662,163665,163667,163672,59660,57187,9452,8731,9719,296699,7441,7495,8807,8149,7710,8680,8045,9319,8320,9642,9662,7407,279748,106833,106839,107155,105977,106007,106017,106016,105861,105879,105891,105878,106725,277565,106726,105866,105886,105836,106985,105852,107104,107103,105822,107450,107311,105756] },
+  { id:'tst', dist:17694, rids:[93654,93655,93672,276427,93774,93597,97338,93800,96916,96912,93850,96616,97293,96617,109129,96605,93465,8722,8814,7743,8730,8709,8383,9753,8421,8109,7805,8469,8792,9934,8456,8681,8669,7711,110009,110004,110005,110012,110013,108980,112113,108981,106825,105401,106148,106149,105400,107162,105610,106938,261600,106936,260947,275143,260942,106918,261069,261004,261007,261006,260882,261011,261012,261010,105322,105393,105422,105423,106870,105417,105320,106869,105443,105444,105445,105446,104732,104733,104734,104735,104292,104290,104291,104229,104231,104295,104296,104235,104220,104271,104272,104273,104274,104192,104268,104270,104199,104215] }
 ];
-function loadTrafficOne(d, tries) {
+function loadTraffic() {
   var xhr = new XMLHttpRequest();
-  xhr.open('POST', 'https://tdas-api.hkemobility.gov.hk/tdas/api/route', true);
-  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.open('GET', 'https://resource.data.one.gov.hk/td/traffic-detectors/irnAvgSpeed-all.xml', true);
   xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4 && xhr.status !== 200) {
-      if (!tries || tries < 2) setTimeout(function() { loadTrafficOne(d, (tries || 0) + 1); }, 60000);
-    }
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      try {
-        var r = JSON.parse(xhr.responseText);
-        var mins = parseInt(r.eta.split(':')[0], 10) * 60 + parseInt(r.eta.split(':')[1], 10);
-        var speed = parseInt(r.jSpeed, 10);
-        var color = speed >= 40 ? '#1db954' : (speed >= 25 ? '#f5a623' : '#e53935');
-        var ln = document.getElementById('ln-' + d.id);
-        if (ln) ln.setAttribute('stroke', color);
-        var tm = document.getElementById('tm-' + d.id);
-        if (tm) { tm.firstChild.nodeValue = mins + ' 分鐘'; tm.setAttribute('fill', color); }
-      } catch (e) {}
+    if (xhr.readyState !== 4 || xhr.status !== 200) return;
+    var speeds = {}, m;
+    var re = /<segment_id>(\d+)<\/segment_id><speed>([\d.]+)<\/speed><valid>Y<\/valid>/g;
+    while ((m = re.exec(xhr.responseText)) !== null) speeds[m[1]] = parseFloat(m[2]);
+    for (var i = 0; i < DESTS.length; i++) {
+      var d = DESTS[i], vals = [], j;
+      for (j = 0; j < d.rids.length; j++) {
+        if (speeds[d.rids[j]]) vals.push(speeds[d.rids[j]]);
+      }
+      if (!vals.length) continue;
+      vals.sort(function(a, b) { return a - b; });
+      var med = vals[Math.floor(vals.length / 2)];
+      var mins = Math.round(d.dist / 1000 / med * 60 * 1.3);
+      var color = med >= 45 ? '#1db954' : (med >= 30 ? '#f5a623' : '#e53935');
+      var ln = document.getElementById('ln-' + d.id);
+      if (ln) ln.setAttribute('stroke', color);
+      var tm = document.getElementById('tm-' + d.id);
+      if (tm) { tm.firstChild.nodeValue = '約 ' + mins + ' 分鐘'; tm.setAttribute('fill', color); }
     }
   };
-  xhr.send(JSON.stringify({
-    start: { lat: 22.3677, long: 114.0617, buffer: 500 },
-    end: { lat: d.lat, long: d.lng, buffer: 500 }
-  }));
-}
-function loadTraffic() {
-  for (var i = 0; i < DESTS.length; i++) {
-    (function(d, delay) { setTimeout(function() { loadTrafficOne(d); }, delay); })(DESTS[i], i * 1500);
-  }
+  xhr.send();
 }
 loadTraffic();
-setInterval(loadTraffic, 600000);
+setInterval(loadTraffic, 300000);
+
 </script>
 </body>
 </html>
