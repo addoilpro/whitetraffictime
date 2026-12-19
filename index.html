@@ -28,7 +28,7 @@
   .stop h2 { font-size:22px; font-weight:700; margin-bottom:6px; }
   .stop h2 .doodle { vertical-align:-4px; margin-right:6px; }
   .route { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; background:#fff; border:2.5px solid #141414; border-radius:15px 225px 15px 255px/225px 15px 255px 15px; padding:4px 12px; margin-bottom:5px; }
-  .badge { font-size:31px; font-weight:700; width:88px; -webkit-flex-shrink:0; flex-shrink:0; }
+  .badge { font-size:28px; font-weight:700; width:94px; -webkit-flex-shrink:0; flex-shrink:0; }
   .dest { font-size:20px; white-space:nowrap; overflow:hidden; -webkit-flex:1; flex:1; min-width:0; line-height:1.25; }
   .dest small { display:block; font-size:14px; color:#666; }
   .etas { text-align:right; white-space:nowrap; -webkit-flex-shrink:0; flex-shrink:0; }
@@ -332,6 +332,9 @@ function loadTrafficOne(d) {
   xhr.open('POST', 'https://tdas-api.hkemobility.gov.hk/tdas/api/route', true);
   xhr.setRequestHeader('Content-Type', 'application/json');
   xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4 && xhr.status !== 200) {
+      setTimeout(function() { loadTrafficOne(d); }, 20000);
+    }
     if (xhr.readyState === 4 && xhr.status === 200) {
       try {
         var r = JSON.parse(xhr.responseText);
@@ -341,7 +344,7 @@ function loadTrafficOne(d) {
         var ln = document.getElementById('ln-' + d.id);
         if (ln) ln.setAttribute('stroke', color);
         var tm = document.getElementById('tm-' + d.id);
-        if (tm) { tm.textContent = mins + ' 分鐘'; tm.setAttribute('fill', color); }
+        if (tm) { tm.firstChild.nodeValue = mins + ' 分鐘'; tm.setAttribute('fill', color); }
       } catch (e) {}
     }
   };
@@ -350,7 +353,11 @@ function loadTrafficOne(d) {
     end: { lat: d.lat, long: d.lng, buffer: 500 }
   }));
 }
-function loadTraffic() { for (var i = 0; i < DESTS.length; i++) loadTrafficOne(DESTS[i]); }
+function loadTraffic() {
+  for (var i = 0; i < DESTS.length; i++) {
+    (function(d, delay) { setTimeout(function() { loadTrafficOne(d); }, delay); })(DESTS[i], i * 700);
+  }
+}
 loadTraffic();
 setInterval(loadTraffic, 300000);
 </script>
